@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión | Víctor & María</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f6efe7;
+      --paper: rgba(255, 251, 247, 0.92);
+      --paper-strong: rgba(255, 253, 250, 0.98);
+      --text: #2a201c;
+      --muted: #7d6c63;
+      --brand: #b4764d;
+      --brand-dark: #8d5737;
+      --line: rgba(104, 72, 49, 0.12);
+      --shadow: 0 32px 90px rgba(46, 28, 18, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(223, 186, 156, 0.35) 0%, transparent 24%),
+        radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.72) 0%, transparent 26%),
+        linear-gradient(180deg, #f7f0e9 0%, #eee3d8 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(rgba(255,255,255,0.7) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(180, 118, 77, 0.08) 0.6px, transparent 0.6px);
+      background-size: 26px 26px, 18px 18px;
+      background-position: 0 0, 12px 10px;
+      opacity: 0.3;
+    }
+
+    .auth-screen {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .auth-card {
+      width: min(100%, 440px);
+      background: rgba(255, 252, 249, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      border-radius: 36px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .auth-panel {
+      position: relative;
+      padding: 46px 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        linear-gradient(180deg, rgba(255, 253, 250, 0.98), rgba(250, 244, 237, 0.96));
+    }
+
+    .auth-panel::before {
+      content: "";
+      position: absolute;
+      top: 26px;
+      left: 36px;
+      right: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(180, 118, 77, 0.34), transparent);
+    }
+
+    .auth-panel h2 {
+      margin: 0 0 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2.8rem;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .auth-panel p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .auth-panel-top {
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .auth-panel-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--brand-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .auth-panel-mark {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: rgba(180, 118, 77, 0.08);
+      border: 1px solid rgba(180, 118, 77, 0.12);
+      color: var(--brand-dark);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #6b5446;
+      letter-spacing: 0.02em;
+    }
+
+    .field-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--paper-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .field-shell:focus-within {
+      border-color: rgba(168, 106, 69, 0.66);
+      box-shadow: 0 0 0 4px rgba(168, 106, 69, 0.14);
+      background: #fffdfb;
+    }
+
+    .field-shell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 0 18px 0 52px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-shell input::placeholder {
+      color: #a39287;
+      font-weight: 500;
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 18px;
+      color: #9c7c67;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .field-toggle {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: var(--brand-dark);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 8px 10px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .field-toggle:hover {
+      background: rgba(168, 106, 69, 0.08);
+    }
+
+    .field-error {
+      min-height: 18px;
+      font-size: 0.84rem;
+      color: #d04d6c;
+      font-weight: 700;
+    }
+
+    .field.has-error .field-shell {
+      border-color: rgba(239, 127, 154, 0.7);
+      background: #fff8fa;
+      box-shadow: 0 0 0 4px rgba(239, 127, 154, 0.12);
+    }
+
+    .auth-alert {
+      min-height: 22px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #c25576;
+    }
+
+    .auth-submit {
+      border: none;
+      min-height: 60px;
+      margin-top: 8px;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #c78c62 0%, #a66841 100%);
+      box-shadow: 0 12px 24px rgba(168, 106, 69, 0.26);
+      transition: 0.22s ease;
+    }
+
+    .auth-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(77, 46, 28, 0.18);
+    }
+
+    .auth-submit[disabled] {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+
+    .auth-helper {
+      margin-top: 10px;
+      color: #8a776a;
+      font-size: 0.84rem;
+    }
+
+    .auth-helper strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 860px) {
+      .auth-panel {
+        padding: 34px 24px 28px;
+      }
+
+      .auth-panel::before {
+        left: 24px;
+        right: 24px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .auth-screen {
+        padding: 18px;
+      }
+
+      .auth-panel h2 {
+        font-size: 2.25rem;
+      }
+
+      .field-shell input {
+        padding-right: 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-panel">
+        <div class="auth-panel-top">
+          <div class="auth-panel-mark">M&V</div>
+          <div class="auth-panel-kicker">Administrador</div>
+          <h2>Iniciar sesión</h2>
+          <p>Ingresa tus credenciales para continuar.</p>
+        </div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="field" id="identifierField">
+            <label for="loginIdentifier">Usuario</label>
+            <div class="field-shell">
+              <span class="field-icon">@</span>
+              <input
+                id="loginIdentifier"
+                name="identifier"
+                type="text"
+                inputmode="text"
+                autocomplete="username"
+                placeholder="Usuario"
+              />
+            </div>
+            <div class="field-error" id="identifierError" aria-live="polite"></div>
+          </div>
+
+          <div class="field" id="passwordField">
+            <label for="loginPassword">Contraseña</label>
+            <div class="field-shell">
+              <span class="field-icon">#</span>
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Ingresa tu contraseña"
+              />
+              <button class="field-toggle" id="togglePassword" type="button">Ver</button>
+            </div>
+            <div class="field-error" id="passwordError" aria-live="polite"></div>
+          </div>
+
+          <div class="auth-alert" id="authAlert" aria-live="polite"></div>
+
+          <button class="auth-submit" id="loginButton" type="submit">Entrar al panel</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const authAlert = document.getElementById("authAlert");
+    const togglePassword = document.getElementById("togglePassword");
+
+    const identifierInput = document.getElementById("loginIdentifier");
+    const passwordInput = document.getElementById("loginPassword");
+
+    const identifierField = document.getElementById("identifierField");
+    const passwordField = document.getElementById("passwordField");
+    const identifierError = document.getElementById("identifierError");
+    const passwordError = document.getElementById("passwordError");
+
+    const SESSION_KEY = "wdmv_admin_session";
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-6vNwlfGjlqjUU36B74ky4dDpLqprD-E",
+      authDomain: "wd-myv.firebaseapp.com",
+      projectId: "wd-myv",
+      storageBucket: "wd-myv.firebasestorage.app",
+      messagingSenderId: "7671290153",
+      appId: "1:7671290153:web:342587bb2025cdf0e33f38"
+    };
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp, "wd-myv");
+
+    function validateIdentifier(value) {
+      const cleanValue = value.trim();
+
+      if (!cleanValue) {
+        return "Escribe tu usuario.";
+      }
+
+      const userPattern = /^[a-zA-Z0-9._-]{4,24}$/;
+
+      if (!userPattern.test(cleanValue)) {
+        return "El usuario debe tener entre 4 y 24 caracteres sin espacios.";
+      }
+
+      return "";
+    }
+
+    function validatePassword(value) {
+      const cleanValue = value.trim();
+
+      if (!cleanValue) {
+        return "Escribe tu contrasena.";
+      }
+
+      if (cleanValue.length < 8) {
+        return "La contrasena debe tener al menos 8 caracteres.";
+      }
+
+      return "";
+    }
+
+    function setFieldState(field, errorNode, message) {
+      field.classList.toggle("has-error", Boolean(message));
+      errorNode.textContent = message;
+    }
+
+    function setAuthMessage(message) {
+      authAlert.textContent = message;
+    }
+
+    function persistSession(userRecord) {
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          authenticated: true,
+          label: userRecord.label || userRecord.username || "Administrador",
+          username: userRecord.usernameNormalized || ""
+        })
+      );
+    }
+
+    function normalizeIdentifier(value) {
+      return value.trim().toLowerCase();
+    }
+
+    async function sha256(value) {
+      const bytes = new TextEncoder().encode(value);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    async function fetchAdminUser(identifier) {
+      const adminDoc = await getDoc(doc(db, "adminUsers", identifier));
+
+      if (!adminDoc.exists()) {
+        return null;
+      }
+
+      return adminDoc.data();
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+
+      const identifierValue = identifierInput.value;
+      const passwordValue = passwordInput.value;
+
+      const identifierMessage = validateIdentifier(identifierValue);
+      const passwordMessage = validatePassword(passwordValue);
+
+      setFieldState(identifierField, identifierError, identifierMessage);
+      setFieldState(passwordField, passwordError, passwordMessage);
+
+      if (identifierMessage || passwordMessage) {
+        setAuthMessage("Corrige los campos marcados para continuar.");
+        return;
+      }
+
+      loginButton.disabled = true;
+      loginButton.textContent = "Validando...";
+      setAuthMessage("");
+
+      try {
+        const normalizedIdentifier = normalizeIdentifier(identifierValue);
+        const userRecord = await fetchAdminUser(normalizedIdentifier);
+        const passwordHash = await sha256(passwordValue);
+
+        if (!userRecord || userRecord.active !== true || userRecord.passwordHash !== passwordHash) {
+          setAuthMessage("Las credenciales no coinciden. Revisa e intenta de nuevo.");
+          loginButton.disabled = false;
+          loginButton.textContent = "Entrar al panel";
+          return;
+        }
+
+        persistSession(userRecord);
+        window.location.replace("index.html");
+      } catch (error) {
+        console.error("No se pudo validar el acceso del administrador", error);
+        setAuthMessage("No se pudo validar el acceso. Revisa Firestore e intenta de nuevo.");
+        loginButton.disabled = false;
+        loginButton.textContent = "Entrar al panel";
+      }
+    }
+
+    function redirectIfAuthenticated() {
+      const rawSession = localStorage.getItem(SESSION_KEY);
+
+      if (!rawSession) {
+        return;
+      }
+
+      try {
+        const session = JSON.parse(rawSession);
+
+        if (session && session.authenticated) {
+          window.location.replace("index.html");
+        }
+      } catch (error) {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    identifierInput.addEventListener("blur", () => {
+      setFieldState(identifierField, identifierError, validateIdentifier(identifierInput.value));
+    });
+
+    passwordInput.addEventListener("blur", () => {
+      setFieldState(passwordField, passwordError, validatePassword(passwordInput.value));
+    });
+
+    identifierInput.addEventListener("input", () => {
+      if (identifierField.classList.contains("has-error")) {
+        setFieldState(identifierField, identifierError, validateIdentifier(identifierInput.value));
+      }
+
+      if (authAlert.textContent) {
+        setAuthMessage("");
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      if (passwordField.classList.contains("has-error")) {
+        setFieldState(passwordField, passwordError, validatePassword(passwordInput.value));
+      }
+
+      if (authAlert.textContent) {
+        setAuthMessage("");
+      }
+    });
+
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.textContent = isHidden ? "Ocultar" : "Ver";
+    });
+
+    loginForm.addEventListener("submit", handleSubmit);
+
+    redirectIfAuthenticated();
+    identifierInput.focus();
+  </script>
+</body>
+</html>

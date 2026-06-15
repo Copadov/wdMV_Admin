@@ -1,0 +1,28 @@
+{
+  "firestore": [
+    {
+      "database": "wd-myv",
+      "rules": "firestore.rules"
+    }
+  ],
+  "hosting": {
+    "site": "wd-myv-admin",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      ".firebaseignore",
+      "firestore.rules",
+      "**/node_modules/**",
+      ".git",
+      ".git/**",
+      ".firebase",
+      ".firebase/**",
+      ".DS_Store",
+      "**/.DS_Store",
+      ".tmp-*",
+      "**/.tmp-*",
+      "firebase-debug.log"
+    ]
+  }
+}

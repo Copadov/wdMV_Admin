@@ -1,0 +1,7 @@
+.firebase
+.firebaserc
+.firebaseignore
+.DS_Store
+node_modules
+.tmp-*
+firebase-debug.log

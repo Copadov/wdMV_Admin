@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invitees Dashboard | Victor & Maria</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f3ece5;
+      --surface: rgba(255, 250, 246, 0.76);
+      --surface-strong: rgba(255, 252, 249, 0.9);
+      --line: rgba(60, 41, 25, 0.08);
+      --text: #2b211d;
+      --muted: #7c6f68;
+      --brand: #a86a45;
+      --brand-dark: #814d30;
+      --green: #4d8b68;
+      --amber: #c99056;
+      --red: #b56469;
+      --shadow-lg: 0 28px 60px rgba(84, 53, 34, 0.14);
+      --shadow-md: 0 16px 34px rgba(84, 53, 34, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,247,240,0.85), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.5), transparent 28%),
+        linear-gradient(180deg, #f7f1eb 0%, #efe6dc 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.82) 0.6px, transparent 0.6px),
+        radial-gradient(rgba(168, 106, 69, 0.12) 0.45px, transparent 0.45px);
+      background-size: 28px 28px, 18px 18px;
+      background-position: 0 0, 12px 10px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .app[hidden] {
+      display: none;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .workspace {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 30px 26px 42px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background: rgba(255, 251, 248, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 3.6vw, 3.1rem);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      font-weight: 700;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      max-width: 62ch;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px 10px 10px;
+      border-radius: 18px;
+      background: rgba(255, 251, 248, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(14px);
+    }
+
+    .planner-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .planner-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #fff5eb 0%, #edd3c2 100%);
+      border: 1px solid rgba(36, 46, 71, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .planner-avatar svg {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    .planner-meta strong {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .planner-meta span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .btn {
+      border: 1px solid rgba(67, 44, 29, 0.1);
+      background: rgba(255, 251, 247, 0.6);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #c78c62 0%, #a66841 100%);
+      color: #fff;
+      border-color: rgba(129, 77, 48, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #cf956b 0%, #b27047 100%);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(90, 64, 41, 0.1);
+      background: rgba(255, 251, 248, 0.7);
+      color: #5e4e45;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 22px 24px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-strong);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(16px);
+    }
+
+    .stat-card h2 {
+      margin: 0 0 16px;
+      color: #5f4d42;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .stat-number {
+      margin: 0;
+      font-size: 2.65rem;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      font-weight: 700;
+      color: #2b211d;
+    }
+
+    .stat-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .stat-dot.green {
+      background: var(--green);
+    }
+
+    .stat-dot.copper {
+      background: var(--brand);
+    }
+
+    .stat-dot.amber {
+      background: var(--amber);
+    }
+
+    .stat-dot.red {
+      background: var(--red);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.3fr) repeat(5, minmax(140px, 1fr)) auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .control {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 251, 248, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(16px);
+    }
+
+    .control input,
+    .control select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      appearance: none;
+    }
+
+    .control input::placeholder {
+      color: var(--muted);
+    }
+
+    .control-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: #8f7766;
+      flex-shrink: 0;
+    }
+
+    .toolbar .btn {
+      justify-self: auto;
+      min-width: 132px;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 0.88rem;
+      border-radius: 14px;
+      box-shadow: none;
+    }
+
+    .results-banner {
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 250, 246, 0.7);
+      border: 1px solid rgba(168, 106, 69, 0.08);
+      color: #68584b;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .hotel-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 16px;
+    }
+
+    .hotel-summary-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 251, 248, 0.76);
+      border: 1px solid rgba(90, 64, 41, 0.08);
+      color: #5f4d42;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hotel-summary-chip strong {
+      color: #2f241f;
+      font-size: 0.94rem;
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 2px 14px;
+    }
+
+    .section-meta h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-meta p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .section-meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 251, 248, 0.7);
+      border: 1px solid rgba(90, 64, 41, 0.08);
+      color: #5f4d42;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+
+    .layout {
+      display: block;
+    }
+
+    .panel {
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(168, 106, 69, 0.36), transparent);
+      pointer-events: none;
+    }
+
+    .table-shell {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 16px 22px;
+      text-align: left;
+      color: #7a6f67;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(60, 72, 97, 0.08);
+    }
+
+    thead th:last-child {
+      text-align: right;
+    }
+
+    .table-col-group { min-width: 310px; }
+    .table-col-meta,
+    .table-col-rsvp,
+    .table-col-hotel,
+    .table-col-contact { min-width: 150px; }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    tbody tr:hover,
+    tbody tr.is-active {
+      background: rgba(168, 106, 69, 0.05);
+      box-shadow: inset 3px 0 0 rgba(168, 106, 69, 0.92);
+    }
+
+    tbody td {
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(60, 72, 97, 0.07);
+      vertical-align: middle;
+      font-size: 0.98rem;
+      color: #2f241f;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-message-row,
+    .table-message-row:hover {
+      cursor: default;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .table-message-row td {
+      padding: 32px 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px 22px;
+      border-top: 1px solid rgba(60, 41, 25, 0.07);
+    }
+
+    .pagination-summary {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pagination-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid rgba(84, 62, 49, 0.12);
+      border-radius: 12px;
+      background: #ffffff;
+      color: #4a3e36;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(168, 106, 69, 0.28);
+      color: var(--brand-dark);
+    }
+
+    .pagination-btn.is-active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      box-shadow: 0 12px 24px rgba(168, 106, 69, 0.2);
+    }
+
+    .pagination-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: none;
+    }
+
+    .group-cell {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 290px;
+    }
+
+    .avatar-badge {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f3ebe4 0%, #e7ddd3 100%);
+      border: 1px solid rgba(48, 57, 78, 0.05);
+      color: #58453a;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .group-info strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #2f241f;
+    }
+
+    .group-info span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .group-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mini-action {
+      min-height: 32px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(90, 64, 41, 0.12);
+      background: rgba(255, 255, 255, 0.8);
+      color: #5e4e45;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .mini-action:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--brand-dark);
+    }
+
+    .mini-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .meta-stack,
+    .rsvp-stack,
+    .contact-stack,
+    .hotel-stack {
+      display: grid;
+      gap: 6px;
+    }
+
+    .tiny-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tiny-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(90, 64, 41, 0.08);
+      color: #66574e;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tiny-chip.side-novio {
+      background: rgba(168, 106, 69, 0.12);
+      color: #8e5737;
+    }
+
+    .tiny-chip.side-novia {
+      background: rgba(112, 140, 119, 0.14);
+      color: #4d6553;
+    }
+
+    .tiny-chip.hotel {
+      background: rgba(140, 160, 133, 0.14);
+      color: #54684f;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      color: #2f241f;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(168, 106, 69, 0.08);
+      color: #6c594c;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 136px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .status-confirmado {
+      color: #2d5c48;
+      background: linear-gradient(180deg, #d7eadf, #cfe2d7);
+      border-color: rgba(77, 139, 104, 0.16);
+    }
+
+    .status-pendiente {
+      color: #87532e;
+      background: linear-gradient(180deg, #f5e5d2, #eed8c0);
+      border-color: rgba(201, 144, 86, 0.18);
+    }
+
+    .status-rechazada {
+      color: #7a4750;
+      background: linear-gradient(180deg, #f1e0e2, #ead2d6);
+      border-color: rgba(181, 100, 105, 0.16);
+    }
+
+    .row-arrow {
+      text-align: right;
+      color: #9d8271;
+      font-size: 1.8rem;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .detail-row,
+    .detail-row:hover {
+      background: transparent;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .detail-row td {
+      padding: 0 18px 18px;
+      border-bottom: 1px solid rgba(60, 72, 97, 0.07);
+      background: transparent;
+    }
+
+    .detail-panel {
+      min-height: 0;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid rgba(60, 72, 97, 0.08);
+      color: #7b6c62;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .detail-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .detail-action-btn {
+      height: 36px;
+      min-width: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid rgba(43, 53, 74, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 251, 248, 0.58);
+      color: #5e4e45;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .detail-action-btn:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .detail-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .detail-action-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .detail-save-btn {
+      min-width: 90px;
+      color: var(--brand-dark);
+    }
+
+    .detail-dirty-badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(201, 144, 86, 0.14);
+      color: #87532e;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid rgba(201, 144, 86, 0.18);
+    }
+
+    .detail-close {
+      border: none;
+      background: transparent;
+      color: #7b6c62;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .detail-body {
+      padding: 20px 24px 24px;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .detail-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .family-title {
+      margin: 0;
+      font-size: 1.65rem;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: #2b211d;
+    }
+
+    .detail-link-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 250, 246, 0.9);
+      border: 1px dashed rgba(168, 106, 69, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .detail-link-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #6b584b;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .detail-link-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .detail-link-output {
+      max-width: min(100%, 460px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #3f3128;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 18px;
+    }
+
+    .detail-main-input,
+    .detail-input,
+    .detail-textarea,
+    .detail-select {
+      width: 100%;
+      border: 1px solid rgba(56, 69, 96, 0.12);
+      outline: none;
+      background: rgba(255, 255, 255, 0.58);
+      color: #283149;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 500;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .detail-main-input:focus,
+    .detail-input:focus,
+    .detail-textarea:focus,
+    .detail-select:focus {
+      border-color: rgba(168, 106, 69, 0.32);
+      box-shadow: 0 0 0 4px rgba(168, 106, 69, 0.1);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .detail-main-input {
+      padding: 14px 16px;
+      font-size: 1.55rem;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+    }
+
+    .detail-input {
+      margin-top: 6px;
+      min-height: 44px;
+      padding: 10px 12px;
+    }
+
+    .detail-textarea {
+      margin-top: 6px;
+      min-height: 96px;
+      padding: 12px;
+      resize: vertical;
+    }
+
+    .detail-select {
+      margin-top: 6px;
+      min-height: 44px;
+      padding: 10px 12px;
+      appearance: none;
+    }
+
+    .detail-main-input:disabled,
+    .detail-input:disabled,
+    .detail-textarea:disabled,
+    .detail-select:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      background: rgba(239, 235, 234, 0.72);
+    }
+
+    .detail-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .detail-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f4ece5 0%, #e9dfd5 100%);
+      border: 1px solid rgba(48, 57, 78, 0.05);
+    }
+
+    .detail-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      fill: #8c7668;
+    }
+
+    .detail-label {
+      color: #6d6158;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .detail-inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-inline-actions .btn {
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      box-shadow: none;
+    }
+
+    .detail-foot {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .detail-foot strong {
+      color: #4f3d31;
+    }
+
+    .detail-full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-checkbox {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #33415f;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .detail-checkbox input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+    }
+
+    .guests-field {
+      min-height: 112px;
+    }
+
+    .detail-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .detail-helper {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .detail-helper strong {
+      color: #4f3d31;
+    }
+
+    .detail-helper[data-state="dirty"] {
+      color: #87532e;
+    }
+
+    @media (max-width: 1180px) {
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 980px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toolbar-actions {
+        justify-content: stretch;
+        grid-column: 1 / -1;
+      }
+
+      .toolbar-actions .btn {
+        flex: 1 1 0;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+
+      .topbar-actions {
+        align-self: flex-start;
+      }
+
+      .detail-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-hero-meta {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .workspace {
+        padding: 18px 14px 28px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .stats,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      thead th:nth-child(4),
+      tbody td:nth-child(4) {
+        display: none;
+      }
+
+      thead th,
+      tbody td {
+        padding: 14px 16px;
+      }
+
+      .group-cell {
+        min-width: 210px;
+      }
+
+      .section-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .detail-row td {
+        padding: 0 10px 12px;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pagination {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .pagination-controls {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appPanel" hidden>
+    <div class="dashboard">
+      <main class="workspace">
+        <header class="hero">
+          <div class="hero-copy">
+            <div class="brand">
+              <div class="brand-badge">
+                <img src="images/logo_M.jpg" alt="Monograma Maria y Victor" />
+              </div>
+              <h1>Panel de invitados</h1>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="planner-pill">
+              <div class="planner-avatar" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <rect width="48" height="48" rx="24" fill="#f4dcc9"></rect>
+                  <path d="M14 40c2.8-5.4 7-8 10-8s7.2 2.6 10 8" fill="#283149"></path>
+                  <circle cx="24" cy="18" r="9" fill="#f0c7a8"></circle>
+                  <path d="M16 18c0-6 3.8-9.8 8-9.8 4.8 0 8.6 3.6 8.6 8.6-.6-1.4-1.5-2.7-2.6-3.6-1.4 1.3-3.5 2.1-6.5 2.1-2.6 0-4.9-.6-6.7-1.8-.4 1.4-.8 2.9-.8 4.5z" fill="#2e2c3a"></path>
+                  <path d="M20 29l3 2 5-4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <div class="planner-meta">
+                <strong id="sessionUserLabel">Wedding Planner</strong>
+                <span>Acceso administrador</span>
+              </div>
+            </div>
+
+            <button class="btn btn-secondary" id="logoutButton" type="button">Salir</button>
+          </div>
+        </header>
+
+        <section class="stats">
+          <article class="stat-card">
+            <h2>Grupos</h2>
+            <p class="stat-number" id="totalInvitesStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot green"></span>
+              <span>Total de grupos cargados</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Confirmadas</h2>
+            <p class="stat-number" id="confirmedInvitesStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot green"></span>
+              <span>Grupos con RSVP confirmado</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Pendientes</h2>
+            <p class="stat-number" id="pendingInvitesStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot amber"></span>
+              <span>Grupos por responder</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>No asistirán</h2>
+            <p class="stat-number" id="rejectedInvitesStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot red"></span>
+              <span>Grupos que no asistiran</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Asistentes</h2>
+            <p class="stat-number" id="confirmedGuestsStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot copper"></span>
+              <span>Total de personas confirmadas</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <h2>Habitaciones</h2>
+            <p class="stat-number" id="roomsRequestedStat">0</p>
+            <div class="stat-foot">
+              <span class="stat-dot copper"></span>
+              <span>Solicitudes de hospedaje</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="toolbar">
+          <label class="control">
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Buscar por grupo, contacto, teléfono o ID..." />
+          </label>
+
+          <label class="control">
+            <select id="statusFilter">
+              <option value="todos">Estado: Todos</option>
+              <option value="confirmed">Confirmados</option>
+              <option value="pending">Pendientes</option>
+              <option value="rejected">Rechazados</option>
+            </select>
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </label>
+
+          <label class="control">
+            <select id="sideFilter">
+              <option value="todos">Lado: Todos</option>
+              <option value="novio">Novio</option>
+              <option value="novia">Novia</option>
+            </select>
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </label>
+
+          <label class="control">
+            <select id="hotelFilter">
+              <option value="todos">Hotel: Todos</option>
+              <option value="con_hotel">Con hotel</option>
+              <option value="solicito_hotel">Solicitó hotel</option>
+              <option value="PATIO NARANJOS">Patio Naranjos</option>
+              <option value="AREA DE VIÑEDOS">Área de Viñedos</option>
+              <option value="HOTSON">Hotson</option>
+            </select>
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </label>
+
+          <label class="control">
+            <input id="tableFilter" type="text" placeholder="Mesa..." />
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16v12H4z"></path>
+              <path d="M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </label>
+
+          <label class="control">
+            <select id="sendStatusFilter">
+              <option value="todos">Envío: Todos</option>
+              <option value="sent">Enviadas</option>
+              <option value="pending">Pendientes</option>
+            </select>
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </label>
+
+          <label class="control">
+            <select id="sortSelect">
+              <option value="recent">Orden: Más recientes</option>
+              <option value="name_asc">Nombre A-Z</option>
+              <option value="confirmed_desc">Más confirmados</option>
+              <option value="pending_first">Pendientes primero</option>
+            </select>
+            <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 6h10M7 12h7M7 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </label>
+
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" id="exportCsvButton" type="button">Exportar CSV</button>
+            <button class="btn btn-secondary" id="clearFiltersButton" type="button">Limpiar filtros</button>
+          </div>
+        </section>
+
+        <div class="results-banner" id="resultsBanner">Cargando invitados...</div>
+        <div class="hotel-summary" aria-label="Resumen de hospedaje">
+          <span class="hotel-summary-chip">Patio Naranjos <strong id="hotelSummaryNaranjos">0</strong></span>
+          <span class="hotel-summary-chip">Área de Viñedos <strong id="hotelSummaryVinedos">0</strong></span>
+          <span class="hotel-summary-chip">Hotson <strong id="hotelSummaryHotson">0</strong></span>
+        </div>
+
+        <section class="section-meta" aria-label="Resumen de la tabla">
+          <div>
+            <h2>Lista de invitaciones</h2>
+          </div>
+          <div class="section-meta-actions">
+            <span class="meta-chip" id="filteredCountChip">0 visibles</span>
+            <span class="meta-chip" id="activeFiltersChip">Sin filtros</span>
+          </div>
+        </section>
+
+        <section class="layout">
+          <div class="panel">
+            <div class="table-shell">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="table-col-group">Grupo</th>
+                    <th class="table-col-meta">Identidad</th>
+                    <th class="table-col-rsvp">RSVP</th>
+                    <th class="table-col-hotel">Hospedaje</th>
+                    <th class="table-col-contact">Contacto</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="guestTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="paginationBar" hidden>
+              <span class="pagination-summary" id="paginationSummary"></span>
+              <div class="pagination-controls" id="paginationControls"></div>
+            </div>
+          </div>
+        </section>
+
+        <template id="detailTemplate">
+          <div class="panel detail-panel">
+            <div class="detail-head">
+              <span>Detalles de invitacion</span>
+              <div class="detail-head-actions">
+                <span class="detail-dirty-badge" data-role="dirtyBadge" hidden>Cambios sin guardar</span>
+                <button class="detail-action-btn" data-role="edit" type="button" aria-label="Editar detalle">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 16.5V20h3.5L18 9.5 14.5 6 4 16.5z"></path>
+                    <path d="M13.5 7l3.5 3.5"></path>
+                  </svg>
+                </button>
+                <button class="detail-action-btn detail-save-btn" data-role="save" type="button">Guardar</button>
+                <button class="detail-close" data-role="close" type="button" aria-label="Cerrar detalle">×</button>
+              </div>
+            </div>
+
+            <div class="detail-body">
+              <div class="detail-hero">
+                <input class="detail-main-input family-title" data-role="title" type="text" value="Familia Perez" />
+                <div class="detail-hero-meta">
+                  <span class="meta-chip" data-role="detailStatusChip">Pendiente</span>
+                  <span class="meta-chip" data-role="detailGuestsChip">0 asistentes</span>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                      <path d="M8 8h8M8 12h8M8 16h6" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Invite ID</div>
+                    <input class="detail-input" data-role="code" type="text" value="ABC123" />
+                    <div class="detail-inline-actions">
+                      <span class="detail-link-output" data-role="shareLink">https://wd-myv.web.app/boda.html?inviteId=ABC123</span>
+                      <button class="btn btn-secondary" data-role="copyId" type="button">Copiar ID</button>
+                      <button class="btn btn-secondary" data-role="copyLink" type="button">Copiar URL</button>
+                      <button class="btn btn-secondary" data-role="openWhatsapp" type="button">WhatsApp</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="3.5"></circle>
+                      <path d="M5 20c0-3.1 3.1-5.3 7-5.3 3.8 0 7 2.2 7 5.3" fill="none" stroke="#7f7783" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Contacto</div>
+                    <input class="detail-input" data-role="contactName" type="text" value="Fernando Copado" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="3.5"></circle>
+                      <path d="M5 20c0-3.1 3.1-5.3 7-5.3 3.8 0 7 2.2 7 5.3" fill="none" stroke="#7f7783" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Invitados permitidos</div>
+                    <input class="detail-input" data-role="allowedGuests" type="number" min="0" value="4" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 12l4 4 8-8" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Invitados confirmados</div>
+                    <input class="detail-input" data-role="confirmedGuests" type="number" min="0" value="3" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="4" y="6" width="16" height="12" rx="2"></rect>
+                      <path d="M8 10h8M8 14h4" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Habitaciones permitidas</div>
+                    <input class="detail-input" data-role="allowedRooms" type="number" min="0" value="1" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 8h16v10H4z"></path>
+                      <path d="M7 8V5h10v3" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Habitaciones solicitadas</div>
+                    <input class="detail-input" data-role="roomsRequested" type="number" min="0" value="1" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6.5 4h3L11 8c.3.8.2 1.7-.4 2.3l-1.2 1.2c1.4 2.7 3.5 4.8 6.2 6.2l1.2-1.2c.6-.6 1.5-.8 2.3-.4L23 17.5v3c0 .8-.7 1.5-1.5 1.5C11 22 2 13 2 2.5 2 1.7 2.7 1 3.5 1h3z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Telefono</div>
+                    <input class="detail-input" data-role="phone" type="tel" value="4421234567" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 6h10l2 4-2 4H7L5 10z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Lado</div>
+                    <select class="detail-select" data-role="side">
+                      <option value="novio">novio</option>
+                      <option value="novia">novia</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 6h16v12H4z"></path>
+                      <path d="M8 10h8M8 14h5" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Estado</div>
+                    <select class="detail-select" data-role="status">
+                      <option value="confirmed">Confirmado</option>
+                      <option value="pending">Pendiente</option>
+                      <option value="rejected">Rechazada</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16v10H4z"></path>
+                      <path d="M7 10l5 4 5-4" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Envío</div>
+                    <select class="detail-select" data-role="sendStatus">
+                      <option value="pending">Pendiente</option>
+                      <option value="sent">Enviada</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 7h14v10H5z"></path>
+                      <path d="M9 11h6" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Mesa</div>
+                    <input class="detail-input" data-role="table" type="text" value="" />
+                  </div>
+                </div>
+
+                <div class="detail-item">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5l7 3v5c0 4.2-2.8 7.7-7 8.9-4.2-1.2-7-4.7-7-8.9V8l7-3z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Hotel</div>
+                    <label class="detail-checkbox">
+                      <input data-role="hotelEligible" type="checkbox" />
+                      <span>Elegible para hotel</span>
+                    </label>
+                    <label class="detail-checkbox">
+                      <input data-role="hotelRequested" type="checkbox" />
+                      <span>Solicito hotel</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="detail-item" data-role="hotelMetaBlock" hidden>
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16v12H4z"></path>
+                      <path d="M8 4v6M16 4v6" fill="none" stroke="#7f7783" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Noches hotel / URL</div>
+                    <input class="detail-input" data-role="hotelNights" type="number" min="0" value="1" />
+                    <select class="detail-select" data-role="hotelType">
+                      <option value="">Sin tipo</option>
+                      <option value="PATIO NARANJOS">Patio Naranjos</option>
+                      <option value="AREA DE VIÑEDOS">Área de Viñedos</option>
+                      <option value="HOTSON">Hotson</option>
+                    </select>
+                    <input class="detail-input" data-role="hotelInfoUrl" type="url" value="https://tu-dominio.com/hotel" />
+                  </div>
+                </div>
+
+                <div class="detail-item detail-full">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 5h12v9H9l-4 4V5z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="detail-label">Notas</div>
+                    <textarea class="detail-textarea" data-role="notes">Mesa cerca de adultos mayores</textarea>
+                  </div>
+                </div>
+
+                <div class="detail-item detail-full">
+                  <div class="detail-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="3.5"></circle>
+                      <path d="M5 20c0-3.1 3.1-5.3 7-5.3 3.8 0 7 2.2 7 5.3" fill="none" stroke="#7f7783" stroke-width="1.8" stroke-linecap="round"></path>
+                    </svg>
+                  </div>
+                  <div class="detail-foot">
+                    <strong>Asistentes:</strong>
+                    <textarea class="detail-textarea guests-field" data-role="guests">Juan Perez
+Ana Perez
+Luis Perez</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-actions-row">
+                <div class="detail-helper" data-role="detailHelper">La edición guarda directo en Firebase. <strong>Verifica invitados, hotel y mesa antes de cerrar.</strong></div>
+                <div class="detail-helper" data-role="lastUpdatedLabel">Última actualización: --</div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      collection,
+      doc,
+      getFirestore,
+      onSnapshot,
+      orderBy,
+      query,
+      serverTimestamp,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const appPanel = document.getElementById("appPanel");
+    const logoutButton = document.getElementById("logoutButton");
+    const sessionUserLabel = document.getElementById("sessionUserLabel");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const sideFilter = document.getElementById("sideFilter");
+    const hotelFilter = document.getElementById("hotelFilter");
+    const tableFilter = document.getElementById("tableFilter");
+    const sendStatusFilter = document.getElementById("sendStatusFilter");
+    const sortSelect = document.getElementById("sortSelect");
+    const clearFiltersButton = document.getElementById("clearFiltersButton");
+    const exportCsvButton = document.getElementById("exportCsvButton");
+    const guestTableBody = document.getElementById("guestTableBody");
+    const detailTemplate = document.getElementById("detailTemplate");
+    const paginationBar = document.getElementById("paginationBar");
+    const paginationSummary = document.getElementById("paginationSummary");
+    const paginationControls = document.getElementById("paginationControls");
+    const resultsBanner = document.getElementById("resultsBanner");
+    const filteredCountChip = document.getElementById("filteredCountChip");
+    const activeFiltersChip = document.getElementById("activeFiltersChip");
+    const totalInvitesStat = document.getElementById("totalInvitesStat");
+    const confirmedInvitesStat = document.getElementById("confirmedInvitesStat");
+    const pendingInvitesStat = document.getElementById("pendingInvitesStat");
+    const rejectedInvitesStat = document.getElementById("rejectedInvitesStat");
+    const confirmedGuestsStat = document.getElementById("confirmedGuestsStat");
+    const roomsRequestedStat = document.getElementById("roomsRequestedStat");
+    const hotelSummaryNaranjos = document.getElementById("hotelSummaryNaranjos");
+    const hotelSummaryVinedos = document.getElementById("hotelSummaryVinedos");
+    const hotelSummaryHotson = document.getElementById("hotelSummaryHotson");
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-6vNwlfGjlqjUU36B74ky4dDpLqprD-E",
+      authDomain: "wd-myv.firebaseapp.com",
+      projectId: "wd-myv",
+      storageBucket: "wd-myv.firebasestorage.app",
+      messagingSenderId: "7671290153",
+      appId: "1:7671290153:web:342587bb2025cdf0e33f38"
+    };
+
+    const firestoreDatabaseId = "wd-myv";
+
+    const rsvpCollections = {
+      invites: "rsvpInvites",
+      responses: "rsvpResponses"
+    };
+
+    const SESSION_KEY = "wdmv_admin_session";
+    const DEFAULT_LABEL = "Wedding Planner";
+    const PAGE_SIZE = 10;
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp, firestoreDatabaseId);
+    let activeGuestId = null;
+    let currentPage = 1;
+    let isEditing = false;
+    let detailRow = null;
+    let detailRefs = null;
+    let guestRecords = [];
+    let hasDirtyDetail = false;
+    let detailSnapshot = null;
+
+    const statusMap = {
+      confirmed: { label: "Confirmado", className: "status-confirmado" },
+      pending: { label: "Pendiente", className: "status-pendiente" },
+      rejected: { label: "No asistirá", className: "status-rechazada" }
+    };
+
+    const sendStatusMap = {
+      pending: { label: "Pendiente" },
+      sent: { label: "Enviada" }
+    };
+
+    function getGuestRows() {
+      return Array.from(guestTableBody.querySelectorAll(".guest-row"));
+    }
+
+    function normalizeStatus(value) {
+      const rawValue = String(value || "").trim().toLowerCase();
+
+      if (["confirmed", "confirmado", "confirmada"].includes(rawValue)) {
+        return "confirmed";
+      }
+
+      if (["rejected", "rechazada", "rechazado", "declined"].includes(rawValue)) {
+        return "rejected";
+      }
+
+      return "pending";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function coerceNonNegativeNumber(value) {
+      const parsedValue = Number.parseInt(String(value ?? "").trim(), 10);
+      return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : 0;
+    }
+
+    function normalizeHotelType(value) {
+      const normalized = String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toUpperCase();
+
+      if (!normalized) return "";
+      if (normalized.includes("NARANJ")) return "PATIO NARANJOS";
+      if (normalized.includes("VINED")) return "AREA DE VIÑEDOS";
+      if (normalized.includes("HOTSON")) return "HOTSON";
+      return normalized;
+    }
+
+    function normalizeSendStatus(value) {
+      if (value === true) return "sent";
+      if (value === false || value == null) return "pending";
+
+      const normalized = String(value)
+        .trim()
+        .toLowerCase();
+
+      if (["sent", "enviado", "enviada", "shared", "enviado_whatsapp"].includes(normalized)) {
+        return "sent";
+      }
+
+      return "pending";
+    }
+
+    function getHotelLabel(value) {
+      const hotelType = normalizeHotelType(value);
+      if (!hotelType) return "Sin hotel";
+      return hotelType === "AREA DE VIÑEDOS" ? "Área de Viñedos" : hotelType === "PATIO NARANJOS" ? "Patio Naranjos" : "Hotson";
+    }
+
+    function getSideLabel(value) {
+      return String(value || "").toLowerCase() === "novia" ? "Novia" : "Novio";
+    }
+
+    function getInviteUrl(code) {
+      return `https://wd-myv.web.app/boda.html?inviteId=${encodeURIComponent(String(code || "").trim())}`;
+    }
+
+    function normalizePhoneForWhatsapp(value) {
+      const digits = String(value || "").replace(/\D/g, "");
+
+      if (!digits) return "";
+      if (digits.startsWith("521") && digits.length === 13) return `52${digits.slice(3)}`;
+      if (digits.startsWith("52") && digits.length === 12) return digits;
+      if (digits.length === 10) return `52${digits}`;
+      return digits;
+    }
+
+    function buildWhatsappMessage(record) {
+      const recipient = record.contactName || record.title || "Hola";
+      return [
+        `Hola ${recipient},`,
+        "",
+        "Te compartimos tu invitación digital para la boda de María & Víctor.",
+        getInviteUrl(record.code)
+      ].join("\n");
+    }
+
+    function getWhatsappUrl(record) {
+      const normalizedPhone = normalizePhoneForWhatsapp(record.phone);
+      if (!normalizedPhone) return "";
+      return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(buildWhatsappMessage(record))}`;
+    }
+
+    async function copyTextWithFeedback(text, button, successLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (!button) return;
+        const previous = button.textContent;
+        button.textContent = successLabel;
+        window.setTimeout(() => {
+          if (button) {
+            button.textContent = previous;
+          }
+        }, 1600);
+      } catch (error) {
+        console.error("No se pudo copiar al portapapeles", error);
+        window.alert("No se pudo copiar la información.");
+      }
+    }
+
+    async function markInviteAsSent(firestoreId) {
+      const record = guestRecords.find((item) => item.firestoreId === firestoreId);
+
+      if (!record || record.sendStatus === "sent") {
+        return;
+      }
+
+      guestRecords = guestRecords.map((item) => {
+        return item.firestoreId === firestoreId
+          ? { ...item, sendStatus: "sent" }
+          : item;
+      });
+
+      try {
+        await updateDoc(doc(db, rsvpCollections.invites, firestoreId), {
+          sendStatus: "sent"
+        });
+      } catch (error) {
+        console.error("No se pudo actualizar el estado de envío", error);
+      }
+    }
+
+    async function launchWhatsappForRecord(record) {
+      const whatsappUrl = getWhatsappUrl(record);
+
+      if (!whatsappUrl) {
+        window.alert("Esta invitación no tiene un teléfono válido para WhatsApp.");
+        return;
+      }
+
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      await markInviteAsSent(record.firestoreId);
+
+      if (activeGuestId === record.firestoreId) {
+        const refreshedDetail = findActiveDetail();
+        if (refreshedDetail && detailRefs && !hasDirtyDetail) {
+          populateDetailFields();
+        }
+      }
+
+      syncActiveRow();
+      updateTableView(false, { forceDiscardDirty: false });
+    }
+
+    function formatUpdatedAt(updatedAtMs) {
+      if (!updatedAtMs) return "Sin registro";
+      try {
+        return new Intl.DateTimeFormat("es-MX", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        }).format(updatedAtMs);
+      } catch (error) {
+        return "Sin registro";
+      }
+    }
+
+    function formatGuestsProgress(record) {
+      return `${record.confirmedGuests} de ${record.allowedGuests}`;
+    }
+
+    function getStatusRank(status) {
+      if (status === "pending") return 0;
+      if (status === "confirmed") return 1;
+      return 2;
+    }
+
+    function getInitials(label) {
+      return String(label || "SN")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    function mapInviteDocument(docSnapshot) {
+      const data = docSnapshot.data();
+      const title = data.groupName || data.contactName || "Sin nombre";
+      const guests = Array.isArray(data.guestNames)
+        ? data.guestNames.filter(Boolean)
+        : [];
+
+      return {
+        firestoreId: docSnapshot.id,
+        title,
+        code: data.inviteId || docSnapshot.id,
+        contactName: data.contactName || "",
+        allowedGuests: String(data.allowedGuests ?? 0),
+        confirmedGuests: String(data.confirmedGuests ?? 0),
+        allowedRooms: String(data.allowedRooms ?? 0),
+        roomsRequested: String(data.roomsRequested ?? 0),
+        phone: data.phone || "",
+        side: data.side || "novio",
+        status: normalizeStatus(data.status),
+        sendStatus: normalizeSendStatus(data.sendStatus),
+        table: data.table || "",
+        hotelEligible: Boolean(data.hotelEligible),
+        hotelRequested: Boolean(data.hotelRequested),
+        hotelType: normalizeHotelType(data.hotelType),
+        hotelNights: String(data.hotelNights ?? 0),
+        hotelInfoUrl: data.hotelInfoUrl || "",
+        notes: data.note || "",
+        updatedAtMs:
+          data.lastUpdated?.toMillis?.() ||
+          data.updatedAt?.toMillis?.() ||
+          data.createdAt?.toMillis?.() ||
+          0,
+        updatedAtLabel: formatUpdatedAt(
+          data.lastUpdated?.toMillis?.() ||
+          data.updatedAt?.toMillis?.() ||
+          data.createdAt?.toMillis?.() ||
+          0
+        ),
+        guests: guests.length > 0 ? guests : (data.contactName ? [data.contactName] : ["Sin asistentes"])
+      };
+    }
+
+    function findActiveDetail() {
+      return guestRecords.find((record) => record.firestoreId === activeGuestId) || null;
+    }
+
+    function showTableMessage(message) {
+      removeDetailRow();
+      guestTableBody.innerHTML = "";
+
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      row.className = "table-message-row";
+      cell.colSpan = 6;
+      cell.textContent = message;
+      resultsBanner.textContent = message;
+      row.appendChild(cell);
+      guestTableBody.appendChild(row);
+    }
+
+    function updateStats(records) {
+      const confirmed = records.filter((record) => record.status === "confirmed").length;
+      const pending = records.filter((record) => record.status === "pending").length;
+      const rejected = records.filter((record) => record.status === "rejected").length;
+      const confirmedGuests = records.reduce((sum, record) => sum + coerceNonNegativeNumber(record.confirmedGuests), 0);
+      const requestedRooms = records.reduce((sum, record) => sum + coerceNonNegativeNumber(record.roomsRequested), 0);
+
+      totalInvitesStat.textContent = String(records.length);
+      confirmedInvitesStat.textContent = String(confirmed);
+      pendingInvitesStat.textContent = String(pending);
+      rejectedInvitesStat.textContent = String(rejected);
+      confirmedGuestsStat.textContent = String(confirmedGuests);
+      roomsRequestedStat.textContent = String(requestedRooms);
+    }
+
+    function updateHotelSummary(records) {
+      const summary = records.reduce((accumulator, record) => {
+        const hotelType = normalizeHotelType(record.hotelType);
+        if (record.hotelEligible && hotelType && Object.prototype.hasOwnProperty.call(accumulator, hotelType)) {
+          accumulator[hotelType] += 1;
+        }
+        return accumulator;
+      }, {
+        "PATIO NARANJOS": 0,
+        "AREA DE VIÑEDOS": 0,
+        HOTSON: 0
+      });
+
+      hotelSummaryNaranjos.textContent = String(summary["PATIO NARANJOS"]);
+      hotelSummaryVinedos.textContent = String(summary["AREA DE VIÑEDOS"]);
+      hotelSummaryHotson.textContent = String(summary.HOTSON);
+    }
+
+    function buildSubtitle(record) {
+      return `${record.confirmedGuests} de ${record.allowedGuests} confirmados`;
+    }
+
+    function buildResultsBanner(filteredRecords) {
+      if (guestRecords.length === 0) {
+        return "No hay invitaciones cargadas todavía.";
+      }
+
+      if (filteredRecords.length === guestRecords.length) {
+        return `Mostrando las ${filteredRecords.length} invitaciones disponibles.`;
+      }
+
+      return `Mostrando ${filteredRecords.length} de ${guestRecords.length} invitaciones según tus filtros actuales.`;
+    }
+
+    function buildActiveFiltersLabel() {
+      const labels = [];
+      if (statusFilter.value !== "todos") labels.push(statusMap[statusFilter.value]?.label || statusFilter.value);
+      if (sideFilter.value !== "todos") labels.push(`Lado ${getSideLabel(sideFilter.value)}`);
+      if (hotelFilter.value === "con_hotel") labels.push("Con hotel");
+      if (hotelFilter.value === "solicito_hotel") labels.push("Solicitó hotel");
+      if (hotelFilter.value !== "todos" && hotelFilter.value !== "con_hotel" && hotelFilter.value !== "solicito_hotel") {
+        labels.push(getHotelLabel(hotelFilter.value));
+      }
+      if (tableFilter.value.trim()) labels.push(`Mesa ${tableFilter.value.trim()}`);
+      if (sendStatusFilter.value !== "todos") labels.push(`Envío ${sendStatusMap[sendStatusFilter.value]?.label || sendStatusFilter.value}`);
+      return labels.length > 0 ? labels.join(" · ") : "Sin filtros";
+    }
+
+    function createGuestRow(record) {
+      const row = document.createElement("tr");
+      const statusInfo = statusMap[record.status] || statusMap.pending;
+      const hotelLabel = record.hotelEligible ? getHotelLabel(record.hotelType) : "Sin hotel";
+      const hotelMeta = record.hotelRequested ? "Solicitado" : record.hotelEligible ? "Disponible" : "No aplica";
+      const whatsappUrl = getWhatsappUrl(record);
+      const sendLabel = sendStatusMap[record.sendStatus]?.label || sendStatusMap.pending.label;
+
+      row.className = "guest-row";
+      row.classList.toggle("is-active", record.firestoreId === activeGuestId);
+      row.dataset.guestId = record.firestoreId;
+      row.dataset.status = record.status;
+      row.innerHTML = `
+        <td>
+          <div class="group-cell">
+            <div class="avatar-badge">${escapeHtml(getInitials(record.title))}</div>
+            <div class="group-info">
+              <strong>${escapeHtml(record.title)}</strong>
+              <span>${escapeHtml(buildSubtitle(record))}</span>
+              <div class="group-actions">
+                <button class="mini-action" type="button" data-action="copy-link">Copiar liga</button>
+                <button class="mini-action" type="button" data-action="open-whatsapp"${whatsappUrl ? "" : " disabled"}>WhatsApp</button>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="meta-stack">
+            <div class="tiny-chip-row">
+              <span class="tiny-chip side-${escapeHtml(record.side || "novio")}">${escapeHtml(getSideLabel(record.side))}</span>
+              <span class="tiny-chip">${escapeHtml(record.code)}</span>
+            </div>
+            <span class="metric-label">Mesa ${escapeHtml(record.table || "por asignar")} · ${escapeHtml(sendLabel)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="rsvp-stack">
+            <span class="status-badge ${statusInfo.className}">${statusInfo.label}</span>
+            <span class="progress-pill"><span class="progress-dot"></span>${escapeHtml(formatGuestsProgress(record))}</span>
+          </div>
+        </td>
+        <td>
+          <div class="hotel-stack">
+            <span class="tiny-chip hotel">${escapeHtml(hotelLabel)}</span>
+            <span class="metric-label">${escapeHtml(hotelMeta)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="contact-stack">
+            <span class="metric-value">${escapeHtml(record.contactName || "--")}</span>
+            <span class="metric-label">${escapeHtml(record.phone || "sin teléfono")}</span>
+          </div>
+        </td>
+        <td class="row-arrow">›</td>
+      `;
+
+      row.addEventListener("click", () => {
+        if (activeGuestId === row.dataset.guestId && isEditing) {
+          return;
+        }
+
+        if (activeGuestId === row.dataset.guestId && detailRow && !isEditing) {
+          openDetailRow(null);
+          return;
+        }
+
+        openDetailRow(row);
+      });
+
+      const copyLinkButton = row.querySelector('[data-action="copy-link"]');
+      const whatsappButton = row.querySelector('[data-action="open-whatsapp"]');
+
+      copyLinkButton.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        await copyTextWithFeedback(getInviteUrl(record.code), copyLinkButton, "Liga copiada");
+      });
+
+      whatsappButton.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        await launchWhatsappForRecord(record);
+      });
+
+      return row;
+    }
+
+    function renderGuestRows(records) {
+      guestTableBody.innerHTML = "";
+
+      if (records.length === 0) {
+        showTableMessage("No hay invitados para mostrar.");
+        return;
+      }
+
+      records.forEach((record) => {
+        guestTableBody.appendChild(createGuestRow(record));
+      });
+    }
+
+    function getFilteredRecords() {
+      const text = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const side = sideFilter.value;
+      const hotel = hotelFilter.value;
+      const tableValue = tableFilter.value.trim().toLowerCase();
+      const sendStatusValue = sendStatusFilter.value;
+      const filtered = guestRecords.filter((record) => {
+        const searchable = `${record.title} ${record.contactName} ${record.phone} ${record.code} ${record.guests.join(" ")}`.toLowerCase();
+        const matchesText = searchable.includes(text);
+        const matchesStatus = status === "todos" || record.status === status;
+        const matchesSide = side === "todos" || record.side === side;
+        const normalizedHotelType = normalizeHotelType(record.hotelType);
+        const matchesHotel =
+          hotel === "todos" ||
+          (hotel === "con_hotel" && record.hotelEligible) ||
+          (hotel === "solicito_hotel" && record.hotelRequested) ||
+          normalizedHotelType === hotel;
+        const matchesTable = !tableValue || String(record.table || "").toLowerCase().includes(tableValue);
+        const matchesSendStatus = sendStatusValue === "todos" || record.sendStatus === sendStatusValue;
+
+        return matchesText && matchesStatus && matchesSide && matchesHotel && matchesTable && matchesSendStatus;
+      });
+
+      const sorted = [...filtered];
+      const sortMode = sortSelect.value;
+
+      if (sortMode === "name_asc") {
+        sorted.sort((left, right) => left.title.localeCompare(right.title, "es", { sensitivity: "base" }));
+      } else if (sortMode === "confirmed_desc") {
+        sorted.sort((left, right) => {
+          const diff = coerceNonNegativeNumber(right.confirmedGuests) - coerceNonNegativeNumber(left.confirmedGuests);
+          return diff || left.title.localeCompare(right.title, "es", { sensitivity: "base" });
+        });
+      } else if (sortMode === "pending_first") {
+        sorted.sort((left, right) => {
+          const diff = getStatusRank(left.status) - getStatusRank(right.status);
+          return diff || left.title.localeCompare(right.title, "es", { sensitivity: "base" });
+        });
+      } else {
+        sorted.sort((left, right) => right.updatedAtMs - left.updatedAtMs);
+      }
+
+      return sorted;
+    }
+
+    function renderPagination(totalRecords) {
+      const totalPages = Math.max(1, Math.ceil(totalRecords / PAGE_SIZE));
+
+      if (totalRecords <= PAGE_SIZE) {
+        paginationBar.hidden = true;
+        paginationSummary.textContent = "";
+        paginationControls.innerHTML = "";
+        return;
+      }
+
+      paginationBar.hidden = false;
+
+      const start = (currentPage - 1) * PAGE_SIZE + 1;
+      const end = Math.min(currentPage * PAGE_SIZE, totalRecords);
+      paginationSummary.textContent = `Mostrando ${start}-${end} de ${totalRecords} registros`;
+      paginationControls.innerHTML = "";
+
+      const buildButton = (label, page, disabled = false, isActive = false) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `pagination-btn${isActive ? " is-active" : ""}`;
+        button.textContent = label;
+        button.disabled = disabled;
+
+        if (!disabled && !isActive) {
+          button.addEventListener("click", () => {
+            currentPage = page;
+            updateTableView(false, { forceDiscardDirty: true });
+          });
+        }
+
+        return button;
+      };
+
+      paginationControls.appendChild(
+        buildButton("Anterior", currentPage - 1, currentPage === 1)
+      );
+
+      for (let page = 1; page <= totalPages; page += 1) {
+        paginationControls.appendChild(
+          buildButton(String(page), page, false, page === currentPage)
+        );
+      }
+
+      paginationControls.appendChild(
+        buildButton("Siguiente", currentPage + 1, currentPage === totalPages)
+      );
+    }
+
+    function updateTableView(resetPage = false, options = {}) {
+      const { forceDiscardDirty = false } = options;
+
+      if (isEditing && hasDirtyDetail) {
+        if (!forceDiscardDirty) {
+          resultsBanner.textContent = "Hay cambios sin guardar en el detalle actual. Guarda o descarta antes de refrescar la lista.";
+          return;
+        }
+
+        if (!canLeaveDetail()) {
+          return;
+        }
+
+        removeDetailRow();
+      }
+
+      if (resetPage) {
+        currentPage = 1;
+      }
+
+      const filteredRecords = getFilteredRecords();
+      const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+
+      resultsBanner.textContent = buildResultsBanner(filteredRecords);
+      filteredCountChip.textContent = `${filteredRecords.length} visibles`;
+      activeFiltersChip.textContent = buildActiveFiltersLabel();
+      updateHotelSummary(filteredRecords);
+
+      currentPage = Math.min(currentPage, totalPages);
+      currentPage = Math.max(currentPage, 1);
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE;
+      const pageRecords = filteredRecords.slice(startIndex, startIndex + PAGE_SIZE);
+
+      renderGuestRows(pageRecords);
+      renderPagination(filteredRecords.length);
+
+      if (pageRecords.length === 0) {
+        openDetailRow(null);
+        return;
+      }
+
+      const activeRow = getGuestRows().find((row) => row.dataset.guestId === activeGuestId) || null;
+
+      if (activeGuestId && activeRow) {
+        openDetailRow(activeRow);
+        return;
+      }
+
+      if (activeGuestId && !activeRow) {
+        openDetailRow(null);
+      }
+    }
+
+    function subscribeToInvites() {
+      showTableMessage("Cargando invitados...");
+
+      try {
+        const invitesQuery = query(
+          collection(db, rsvpCollections.invites),
+          orderBy("createdAt", "desc")
+        );
+
+        onSnapshot(invitesQuery, (snapshot) => {
+          guestRecords = snapshot.docs.map(mapInviteDocument);
+
+          if (activeGuestId && !guestRecords.some((record) => record.firestoreId === activeGuestId)) {
+            activeGuestId = null;
+          }
+
+          updateStats(guestRecords);
+          updateTableView(false, { forceDiscardDirty: false });
+        }, (error) => {
+          console.error("Error al cargar invitados desde Firestore", error);
+          guestRecords = [];
+          updateStats([]);
+          updateHotelSummary([]);
+          renderPagination(0);
+          showTableMessage(`No se pudieron cargar los invitados: ${error?.message || "error desconocido"}`);
+        });
+      } catch (error) {
+        console.error("Error al preparar la consulta de Firestore", error);
+        guestRecords = [];
+        updateStats([]);
+        updateHotelSummary([]);
+        renderPagination(0);
+        showTableMessage(`Error al preparar Firebase: ${error?.message || "error desconocido"}`);
+      }
+    }
+
+    function restoreSession() {
+      const rawSession = localStorage.getItem(SESSION_KEY);
+
+      if (!rawSession) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      try {
+        const session = JSON.parse(rawSession);
+
+        if (session && session.authenticated) {
+          sessionUserLabel.textContent = session.label || DEFAULT_LABEL;
+          appPanel.hidden = false;
+          return;
+        }
+      } catch (error) {
+      }
+
+      localStorage.removeItem(SESSION_KEY);
+      window.location.replace("login.html");
+    }
+
+    function removeDetailRow() {
+      if (detailRow) {
+        detailRow.remove();
+      }
+
+      detailRow = null;
+      detailRefs = null;
+      isEditing = false;
+      hasDirtyDetail = false;
+      detailSnapshot = null;
+    }
+
+    function getDetailRefs(container) {
+      return {
+        panel: container,
+        editButton: container.querySelector('[data-role="edit"]'),
+        saveButton: container.querySelector('[data-role="save"]'),
+        closeButton: container.querySelector('[data-role="close"]'),
+        copyLinkButton: container.querySelector('[data-role="copyLink"]'),
+        copyIdButton: container.querySelector('[data-role="copyId"]'),
+        whatsappButton: container.querySelector('[data-role="openWhatsapp"]'),
+        dirtyBadge: container.querySelector('[data-role="dirtyBadge"]'),
+        detailStatusChip: container.querySelector('[data-role="detailStatusChip"]'),
+        detailGuestsChip: container.querySelector('[data-role="detailGuestsChip"]'),
+        shareLink: container.querySelector('[data-role="shareLink"]'),
+        hotelMetaBlock: container.querySelector('[data-role="hotelMetaBlock"]'),
+        detailHelper: container.querySelector('[data-role="detailHelper"]'),
+        lastUpdatedLabel: container.querySelector('[data-role="lastUpdatedLabel"]'),
+        title: container.querySelector('[data-role="title"]'),
+        code: container.querySelector('[data-role="code"]'),
+        contactName: container.querySelector('[data-role="contactName"]'),
+        allowedGuests: container.querySelector('[data-role="allowedGuests"]'),
+        confirmedGuests: container.querySelector('[data-role="confirmedGuests"]'),
+        allowedRooms: container.querySelector('[data-role="allowedRooms"]'),
+        roomsRequested: container.querySelector('[data-role="roomsRequested"]'),
+        phone: container.querySelector('[data-role="phone"]'),
+        side: container.querySelector('[data-role="side"]'),
+        status: container.querySelector('[data-role="status"]'),
+        sendStatus: container.querySelector('[data-role="sendStatus"]'),
+        table: container.querySelector('[data-role="table"]'),
+        hotelEligible: container.querySelector('[data-role="hotelEligible"]'),
+        hotelRequested: container.querySelector('[data-role="hotelRequested"]'),
+        hotelNights: container.querySelector('[data-role="hotelNights"]'),
+        hotelType: container.querySelector('[data-role="hotelType"]'),
+        hotelInfoUrl: container.querySelector('[data-role="hotelInfoUrl"]'),
+        notes: container.querySelector('[data-role="notes"]'),
+        guests: container.querySelector('[data-role="guests"]')
+      };
+    }
+
+    function syncHotelMetaVisibility() {
+      if (!detailRefs) {
+        return;
+      }
+
+      const showHotelMeta = Boolean(detailRefs.hotelEligible.checked);
+      detailRefs.hotelMetaBlock.hidden = !showHotelMeta;
+      detailRefs.hotelRequested.disabled = !isEditing || !showHotelMeta;
+      detailRefs.hotelNights.disabled = !isEditing || !showHotelMeta;
+      detailRefs.hotelType.disabled = !isEditing || !showHotelMeta;
+      detailRefs.hotelInfoUrl.disabled = !isEditing || !showHotelMeta;
+
+      if (!showHotelMeta) {
+        detailRefs.hotelRequested.checked = false;
+      }
+    }
+
+    function serializeDetailState() {
+      if (!detailRefs) {
+        return null;
+      }
+
+      return {
+        title: detailRefs.title.value.trim(),
+        code: detailRefs.code.value.trim(),
+        contactName: detailRefs.contactName.value.trim(),
+        allowedGuests: String(coerceNonNegativeNumber(detailRefs.allowedGuests.value)),
+        confirmedGuests: String(coerceNonNegativeNumber(detailRefs.confirmedGuests.value)),
+        allowedRooms: String(coerceNonNegativeNumber(detailRefs.allowedRooms.value)),
+        roomsRequested: String(coerceNonNegativeNumber(detailRefs.roomsRequested.value)),
+        phone: detailRefs.phone.value.trim(),
+        side: detailRefs.side.value,
+        status: normalizeStatus(detailRefs.status.value),
+        sendStatus: normalizeSendStatus(detailRefs.sendStatus.value),
+        table: detailRefs.table.value.trim(),
+        hotelEligible: detailRefs.hotelEligible.checked,
+        hotelRequested: detailRefs.hotelRequested.checked,
+        hotelNights: String(coerceNonNegativeNumber(detailRefs.hotelNights.value)),
+        hotelType: normalizeHotelType(detailRefs.hotelType.value),
+        hotelInfoUrl: detailRefs.hotelInfoUrl.value.trim(),
+        notes: detailRefs.notes.value.trim(),
+        guests: detailRefs.guests.value
+          .split(/\n|,/)
+          .map((guest) => guest.trim())
+          .filter(Boolean)
+      };
+    }
+
+    function updateDirtyUi() {
+      if (!detailRefs) {
+        return;
+      }
+
+      detailRefs.dirtyBadge.hidden = !hasDirtyDetail;
+      detailRefs.detailHelper.dataset.state = hasDirtyDetail ? "dirty" : "clean";
+      detailRefs.detailHelper.innerHTML = hasDirtyDetail
+        ? "Hay cambios sin guardar. <strong>Guarda o descarta antes de cambiar de invitación.</strong>"
+        : "La edición guarda directo en Firebase. <strong>Verifica invitados, hotel y mesa antes de cerrar.</strong>";
+    }
+
+    function syncDirtyState() {
+      if (!detailRefs || !detailSnapshot) {
+        hasDirtyDetail = false;
+        updateDirtyUi();
+        return;
+      }
+
+      detailRefs.shareLink.textContent = getInviteUrl(detailRefs.code.value.trim());
+      detailRefs.whatsappButton.disabled = !getWhatsappUrl({
+        code: detailRefs.code.value.trim(),
+        phone: detailRefs.phone.value.trim(),
+        contactName: detailRefs.contactName.value.trim(),
+        title: detailRefs.title.value.trim()
+      });
+      const currentState = serializeDetailState();
+      hasDirtyDetail = JSON.stringify(currentState) !== JSON.stringify(detailSnapshot);
+      updateDirtyUi();
+    }
+
+    function canLeaveDetail() {
+      if (!isEditing || !hasDirtyDetail) {
+        return true;
+      }
+
+      return window.confirm("Hay cambios sin guardar en esta invitación. ¿Quieres descartarlos?");
+    }
+
+    function createDetailRow() {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      const panel = detailTemplate.content.firstElementChild.cloneNode(true);
+
+      row.className = "detail-row";
+      cell.colSpan = 6;
+      cell.appendChild(panel);
+      row.appendChild(cell);
+
+      return {
+        row,
+        refs: getDetailRefs(panel)
+      };
+    }
+
+    function setEditMode(editing) {
+      isEditing = editing && Boolean(activeGuestId) && Boolean(detailRefs);
+
+      if (!detailRefs) {
+        return;
+      }
+
+      [
+        detailRefs.title,
+        detailRefs.code,
+        detailRefs.contactName,
+        detailRefs.allowedGuests,
+        detailRefs.confirmedGuests,
+        detailRefs.allowedRooms,
+        detailRefs.roomsRequested,
+        detailRefs.phone,
+        detailRefs.side,
+        detailRefs.status,
+        detailRefs.sendStatus,
+        detailRefs.table,
+        detailRefs.hotelEligible,
+        detailRefs.hotelRequested,
+        detailRefs.hotelNights,
+        detailRefs.hotelType,
+        detailRefs.hotelInfoUrl,
+        detailRefs.notes,
+        detailRefs.guests
+      ].forEach((field) => {
+        field.disabled = !isEditing;
+      });
+
+      detailRefs.editButton.disabled = !activeGuestId || isEditing;
+      detailRefs.saveButton.disabled = !activeGuestId || !isEditing;
+      syncHotelMetaVisibility();
+    }
+
+    function populateDetailFields() {
+      if (!detailRefs || !activeGuestId) {
+        return;
+      }
+
+      const detail = findActiveDetail();
+
+      if (!detail) {
+        return;
+      }
+
+      detailRefs.title.value = detail.title;
+      detailRefs.code.value = detail.code;
+      detailRefs.contactName.value = detail.contactName || "";
+      detailRefs.allowedGuests.value = detail.allowedGuests || "";
+      detailRefs.confirmedGuests.value = detail.confirmedGuests || "";
+      detailRefs.allowedRooms.value = detail.allowedRooms || "";
+      detailRefs.roomsRequested.value = detail.roomsRequested || "";
+      detailRefs.phone.value = detail.phone;
+      detailRefs.side.value = detail.side || "novio";
+      detailRefs.status.value = detail.status || "confirmed";
+      detailRefs.sendStatus.value = detail.sendStatus || "pending";
+      detailRefs.table.value = detail.table || "";
+      detailRefs.hotelEligible.checked = Boolean(detail.hotelEligible);
+      detailRefs.hotelRequested.checked = Boolean(detail.hotelRequested);
+      detailRefs.hotelNights.value = detail.hotelNights || "";
+      detailRefs.hotelType.value = detail.hotelType || "";
+      detailRefs.hotelInfoUrl.value = detail.hotelInfoUrl || "";
+      detailRefs.notes.value = detail.notes;
+      detailRefs.guests.value = detail.guests.join("\n");
+      detailRefs.detailStatusChip.textContent = statusMap[detail.status]?.label || "Pendiente";
+      detailRefs.detailGuestsChip.textContent = `${detail.confirmedGuests} de ${detail.allowedGuests}`;
+      detailRefs.shareLink.textContent = getInviteUrl(detail.code);
+      detailRefs.whatsappButton.disabled = !getWhatsappUrl(detail);
+      detailRefs.lastUpdatedLabel.textContent = `Última actualización: ${detail.updatedAtLabel || "Sin registro"}`;
+      detailSnapshot = serializeDetailState();
+      hasDirtyDetail = false;
+      updateDirtyUi();
+      syncHotelMetaVisibility();
+    }
+
+    function bindDetailEvents() {
+      if (!detailRefs) {
+        return;
+      }
+
+      detailRefs.closeButton.addEventListener("click", () => {
+        if (!canLeaveDetail()) {
+          return;
+        }
+
+        activeGuestId = null;
+        getGuestRows().forEach((item) => item.classList.remove("is-active"));
+        removeDetailRow();
+      });
+
+      detailRefs.editButton.addEventListener("click", () => {
+        if (!activeGuestId) {
+          return;
+        }
+
+        setEditMode(true);
+        detailRefs.title.focus();
+      });
+
+      detailRefs.saveButton.addEventListener("click", async () => {
+        await saveActiveDetail();
+      });
+
+      detailRefs.hotelEligible.addEventListener("change", () => {
+        syncHotelMetaVisibility();
+        syncDirtyState();
+      });
+
+      detailRefs.copyLinkButton.addEventListener("click", async () => {
+        await copyTextWithFeedback(detailRefs.shareLink.textContent.trim(), detailRefs.copyLinkButton, "Liga copiada");
+      });
+
+      detailRefs.copyIdButton.addEventListener("click", async () => {
+        await copyTextWithFeedback(detailRefs.code.value.trim(), detailRefs.copyIdButton, "ID copiado");
+      });
+
+      detailRefs.whatsappButton.addEventListener("click", () => {
+        const detail = findActiveDetail();
+        const currentRecord = detail ? { ...detail, ...serializeDetailState() } : null;
+        if (!currentRecord) {
+          return;
+        }
+
+        launchWhatsappForRecord(currentRecord);
+      });
+
+      [
+        detailRefs.title,
+        detailRefs.code,
+        detailRefs.contactName,
+        detailRefs.allowedGuests,
+        detailRefs.confirmedGuests,
+        detailRefs.allowedRooms,
+        detailRefs.roomsRequested,
+        detailRefs.phone,
+        detailRefs.side,
+        detailRefs.status,
+        detailRefs.sendStatus,
+        detailRefs.table,
+        detailRefs.hotelRequested,
+        detailRefs.hotelNights,
+        detailRefs.hotelType,
+        detailRefs.hotelInfoUrl,
+        detailRefs.notes,
+        detailRefs.guests
+      ].forEach((field) => {
+        const eventName = field.tagName === "SELECT" || field.type === "checkbox" ? "change" : "input";
+        field.addEventListener(eventName, syncDirtyState);
+      });
+    }
+
+    function openDetailRow(row) {
+      if (!row && !canLeaveDetail()) {
+        return;
+      }
+
+      if (row && row.dataset.guestId !== activeGuestId && !canLeaveDetail()) {
+        return;
+      }
+
+      removeDetailRow();
+
+      if (!row) {
+        activeGuestId = null;
+        getGuestRows().forEach((item) => item.classList.remove("is-active"));
+        return;
+      }
+
+      const inlineDetail = createDetailRow();
+      detailRow = inlineDetail.row;
+      detailRefs = inlineDetail.refs;
+      activeGuestId = row.dataset.guestId;
+
+      getGuestRows().forEach((item) => {
+        item.classList.toggle("is-active", item === row);
+      });
+
+      row.insertAdjacentElement("afterend", detailRow);
+      populateDetailFields();
+      bindDetailEvents();
+      setEditMode(false);
+    }
+
+    function syncActiveRow() {
+      if (!activeGuestId) {
+        return;
+      }
+
+      const row = getGuestRows().find((item) => item.dataset.guestId === activeGuestId);
+      const detail = findActiveDetail();
+
+      if (!row || !detail) {
+        return;
+      }
+
+      const titleNode = row.querySelector(".group-info strong");
+      const subtitleNode = row.querySelector(".group-info span");
+      const copyLinkButton = row.querySelector('[data-action="copy-link"]');
+      const whatsappButton = row.querySelector('[data-action="open-whatsapp"]');
+      const statusBadge = row.querySelector(".status-badge");
+      const phoneValue = row.querySelector(".contact-stack .metric-value");
+      const phoneLabel = row.querySelector(".contact-stack .metric-label");
+      const tableLabel = row.querySelector(".meta-stack .metric-label");
+      const sideChip = row.querySelector(".tiny-chip-row .tiny-chip");
+      const codeChip = row.querySelectorAll(".tiny-chip-row .tiny-chip")[1];
+      const hotelChip = row.querySelector(".hotel-stack .tiny-chip.hotel");
+      const hotelLabel = row.querySelector(".hotel-stack .metric-label");
+      const progress = row.querySelector(".progress-pill");
+      const whatsappUrl = getWhatsappUrl(detail);
+
+      titleNode.textContent = detail.title;
+      subtitleNode.textContent = buildSubtitle(detail);
+      phoneValue.textContent = detail.contactName || "--";
+      phoneLabel.textContent = detail.phone || "sin teléfono";
+      tableLabel.textContent = `Mesa ${detail.table || "por asignar"} · ${sendStatusMap[detail.sendStatus]?.label || sendStatusMap.pending.label}`;
+      sideChip.textContent = getSideLabel(detail.side);
+      sideChip.className = `tiny-chip side-${detail.side || "novio"}`;
+      codeChip.textContent = detail.code;
+      hotelChip.textContent = detail.hotelEligible ? getHotelLabel(detail.hotelType) : "Sin hotel";
+      hotelLabel.textContent = detail.hotelRequested ? "Solicitado" : detail.hotelEligible ? "Disponible" : "No aplica";
+      progress.innerHTML = `<span class="progress-dot"></span>${escapeHtml(formatGuestsProgress(detail))}`;
+      copyLinkButton.disabled = false;
+      whatsappButton.disabled = !whatsappUrl;
+      row.dataset.status = detail.status;
+      statusBadge.textContent = statusMap[detail.status].label;
+      statusBadge.className = `status-badge ${statusMap[detail.status].className}`;
+    }
+
+    function escapeCsv(value) {
+      const stringValue = String(value ?? "");
+      if (/[",\n]/.test(stringValue)) {
+        return `"${stringValue.replaceAll('"', '""')}"`;
+      }
+      return stringValue;
+    }
+
+    function buildCsvContent(records) {
+      const headers = [
+        "inviteId",
+        "groupName",
+        "contactName",
+        "phone",
+        "side",
+        "status",
+        "sendStatus",
+        "allowedGuests",
+        "confirmedGuests",
+        "table",
+        "hotelEligible",
+        "hotelRequested",
+        "hotelType",
+        "allowedRooms",
+        "roomsRequested",
+        "hotelNights",
+        "hotelInfoUrl",
+        "guestNames"
+      ];
+
+      const rows = records.map((record) => [
+        record.code,
+        record.title,
+        record.contactName,
+        record.phone,
+        record.side,
+        record.status,
+        record.sendStatus,
+        record.allowedGuests,
+        record.confirmedGuests,
+        record.table,
+        record.hotelEligible,
+        record.hotelRequested,
+        record.hotelType,
+        record.allowedRooms,
+        record.roomsRequested,
+        record.hotelNights,
+        record.hotelInfoUrl,
+        record.guests.join(" | ")
+      ]);
+
+      return [
+        headers.join(","),
+        ...rows.map((row) => row.map(escapeCsv).join(","))
+      ].join("\n");
+    }
+
+    function exportCurrentRecords() {
+      const filteredRecords = getFilteredRecords();
+      const csv = buildCsvContent(filteredRecords);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const dateLabel = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = `wdmv-admin-${dateLabel}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetFilters() {
+      searchInput.value = "";
+      statusFilter.value = "todos";
+      sideFilter.value = "todos";
+      hotelFilter.value = "todos";
+      tableFilter.value = "";
+      sendStatusFilter.value = "todos";
+      sortSelect.value = "recent";
+      updateTableView(true, { forceDiscardDirty: true });
+    }
+
+    async function saveActiveDetail() {
+      if (!activeGuestId) {
+        return;
+      }
+
+      const detail = findActiveDetail();
+
+      if (!detail || !detailRefs) {
+        return;
+      }
+
+      const guests = detailRefs.guests.value
+        .split(/\n|,/)
+        .map((guest) => guest.trim())
+        .filter(Boolean);
+
+      const nextDetail = {
+        ...detail,
+        title: detailRefs.title.value.trim() || "Sin nombre",
+        code: detailRefs.code.value.trim() || "--",
+        contactName: detailRefs.contactName.value.trim(),
+        allowedGuests: String(coerceNonNegativeNumber(detailRefs.allowedGuests.value)),
+        confirmedGuests: String(coerceNonNegativeNumber(detailRefs.confirmedGuests.value)),
+        allowedRooms: String(coerceNonNegativeNumber(detailRefs.allowedRooms.value)),
+        roomsRequested: String(coerceNonNegativeNumber(detailRefs.roomsRequested.value)),
+        phone: detailRefs.phone.value.trim(),
+        side: detailRefs.side.value,
+        status: normalizeStatus(detailRefs.status.value),
+        sendStatus: normalizeSendStatus(detailRefs.sendStatus.value),
+        table: detailRefs.table.value.trim(),
+        hotelEligible: detailRefs.hotelEligible.checked,
+        hotelRequested: detailRefs.hotelRequested.checked,
+        hotelNights: String(coerceNonNegativeNumber(detailRefs.hotelNights.value)),
+        hotelType: normalizeHotelType(detailRefs.hotelType.value),
+        hotelInfoUrl: detailRefs.hotelInfoUrl.value.trim(),
+        notes: detailRefs.notes.value.trim(),
+        guests: guests.length > 0 ? guests : ["Sin asistentes"]
+      };
+
+      const previousLabel = detailRefs.saveButton.textContent;
+      detailRefs.saveButton.disabled = true;
+      detailRefs.saveButton.textContent = "Guardando...";
+
+      try {
+        guestRecords = guestRecords.map((record) => {
+          return record.firestoreId === activeGuestId
+            ? {
+                ...nextDetail,
+                updatedAtMs: Date.now(),
+                updatedAtLabel: formatUpdatedAt(Date.now())
+              }
+            : record;
+        });
+
+        await updateDoc(doc(db, rsvpCollections.invites, activeGuestId), {
+          groupName: nextDetail.title,
+          inviteId: nextDetail.code,
+          contactName: nextDetail.contactName,
+          allowedGuests: coerceNonNegativeNumber(nextDetail.allowedGuests),
+          confirmedGuests: coerceNonNegativeNumber(nextDetail.confirmedGuests),
+          allowedRooms: coerceNonNegativeNumber(nextDetail.allowedRooms),
+          roomsRequested: coerceNonNegativeNumber(nextDetail.roomsRequested),
+          phone: nextDetail.phone,
+          side: nextDetail.side,
+          status: nextDetail.status,
+          sendStatus: nextDetail.sendStatus,
+          table: nextDetail.table,
+          hotelEligible: nextDetail.hotelEligible,
+          hotelRequested: nextDetail.hotelRequested,
+          hotelNights: coerceNonNegativeNumber(nextDetail.hotelNights),
+          hotelType: nextDetail.hotelType,
+          hotelInfoUrl: nextDetail.hotelInfoUrl,
+          note: nextDetail.notes,
+          guestNames: nextDetail.guests,
+          updatedAt: serverTimestamp(),
+          lastUpdated: serverTimestamp()
+        });
+
+        syncActiveRow();
+        populateDetailFields();
+        updateStats(guestRecords);
+        setEditMode(false);
+        updateTableView(false, { forceDiscardDirty: false });
+      } catch (error) {
+        console.error("Error al guardar cambios en Firestore", error);
+        guestRecords = guestRecords.map((record) => {
+          return record.firestoreId === detail.firestoreId ? detail : record;
+        });
+        populateDetailFields();
+        window.alert("No se pudieron guardar los cambios en Firebase.");
+      } finally {
+        if (detailRefs) {
+          detailRefs.saveButton.textContent = previousLabel;
+          detailRefs.saveButton.disabled = !isEditing;
+        }
+      }
+    }
+
+    logoutButton.addEventListener("click", () => {
+      if (!canLeaveDetail()) {
+        return;
+      }
+
+      localStorage.removeItem(SESSION_KEY);
+      window.location.replace("login.html");
+    });
+
+    searchInput.addEventListener("input", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    statusFilter.addEventListener("change", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    sideFilter.addEventListener("change", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    hotelFilter.addEventListener("change", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    tableFilter.addEventListener("input", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    sendStatusFilter.addEventListener("change", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    sortSelect.addEventListener("change", () => {
+      updateTableView(true, { forceDiscardDirty: true });
+    });
+
+    clearFiltersButton.addEventListener("click", () => {
+      resetFilters();
+    });
+
+    exportCsvButton.addEventListener("click", () => {
+      exportCurrentRecords();
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (isEditing && hasDirtyDetail) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    });
+
+    restoreSession();
+    subscribeToInvites();
+  </script>
+</body>
+</html>

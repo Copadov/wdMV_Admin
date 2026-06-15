@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /adminUsers/{userId} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /rsvpInvites/{inviteId} {
+      allow read, write: if true;
+    }
+
+    match /rsvpResponses/{inviteId} {
+      allow read, write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
